@@ -1,0 +1,70 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "deslop"
+version = "0.1.0"
+description = "Lint-style detector for common AI writing patterns. Pattern-based, no LLM required."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Adam Charnock" }]
+keywords = ["lint", "ai", "writing", "pre-commit", "slop"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Text Processing :: Linguistic",
+]
+dependencies = [
+    "spacy>=3.7,<4.0",
+    "en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.7.1/en_core_web_sm-3.7.1.tar.gz",
+]
+
+[project.scripts]
+deslop = "deslop.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[tool.hatch.metadata]
+# Required because we ship the spaCy model wheel as a direct URL dependency
+# rather than a published package. Lets `pip install deslop` install both
+# spaCy and the English model in one step.
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/deslop"]
+
+[tool.deslop]
+# Em-dash density: only flag when both bulk count and density-per-500-words are
+# high. Two em-dashes in a short paragraph are stylistic; eight in 200 words are
+# AI dash-spam.
+em_dash_per_500_words = 14
+min_em_dashes = 6
+exclamation_per_500_words = 2
+# Sentence-length uniformity. Coefficient of variation below this trips a flag,
+# but only when the document has at least min_sentences_for_uniformity sentences.
+sentence_cv_threshold = 0.35
+min_sentences_for_uniformity = 8
+# Density-flagged words trip when count >= this in a document of >= min_words_for_density words.
+overused_word_threshold = 3
+min_words_for_density = 200
+# Density / readability rules.
+max_paragraph_words = 120
+max_semicolons_per_paragraph = 1
+flesch_reading_ease_floor = 40
+# POS-aware rules (require spaCy).
+passive_voice_ratio = 0.30
+min_finite_verbs_for_passive = 6
+nominalisation_per_100_words = 8
+nominalisation_min_words = 100
+weak_verb_ratio = 0.50
+min_root_verbs = 8
+noun_pile_min_length = 4
+noun_pile_severity = "info"
+# Rules to disable globally.
+disable = []

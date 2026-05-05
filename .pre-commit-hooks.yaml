@@ -1,0 +1,7 @@
+- id: deslop
+  name: deslop
+  description: Detect common AI writing patterns in prose files.
+  entry: deslop
+  language: python
+  types_or: [markdown, plain-text, rst]
+  exclude: ^(\.git/|node_modules/|\.venv/|venv/|dist/|build/)
